@@ -145,6 +145,13 @@ jobs:
         if: ${{ (inputs.kernel_patch || 'kernel-patch-merged/beta') != 'false' }}
         run: |
           bash kernel-patch/sync.sh beta
+      - name: Verify the OAF patch will be applied
+        if: ${{ inputs.auto_patch != false && (inputs.kernel_patch || 'kernel-patch-merged/beta') != 'false' }}
+        run: |
+          bash kernel-patch/verify-oaf.sh \
+            "${{ inputs.kernel_source }}" \
+            "${{ matrix.kernel_version }}" \
+            "${{ inputs.kernel_patch || 'kernel-patch-merged/beta' }}"
       - name: Initialize the build environment
         id: init
         env:

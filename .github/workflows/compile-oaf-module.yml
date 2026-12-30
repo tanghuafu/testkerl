@@ -121,6 +121,13 @@ jobs:
             tar xzf "${VER}"/header-*.tar.gz -C hdr
             KREL="$(cat hdr/include/config/kernel.release)"
             echo "目标内核: ${KREL}"
+            # 补丁是按版本号前缀选的，如果内核包本身标错了版本（例如资产叫 6.12.174、
+            # 里面其实是 6.1.174），用 6.12 的补丁去编 6.1 的 header 必失败 → 提前拦下
+            KREL_SER="$(echo "${KREL}" | awk -F. '{print $1"."$2}')"
+            if [[ "${KREL_SER}" != "${SER}" ]]; then
+              echo "::error::${TAG}/${VER}.tar.gz 的真实内核是 ${KREL}（${KREL_SER}.y），与按 ${SER}.y 选的补丁不匹配。请先在仓库里删掉这个标错版本的资产并重编内核。"
+              exit 1
+            fi
 
             # 5) 只从补丁里抽 drivers/net/oaf/ 的源码（Kconfig/Makefile 接线不需要）
             mkdir -p src
